@@ -1,0 +1,81 @@
+## vSRX Configuration for Diagram Topology
+version 12.1X47-D15.4;
+
+system {
+    host-name vSRX_1;
+
+    /* User: root Password: Rootpass */
+    root-authentication {
+        encrypted-password "$1$xH9xJoL6$MFOUYnZr4.Qj2NM24XInz/";
+    }
+
+    services {
+        ssh;
+    }
+}
+
+interfaces {
+
+    /* LAN Segment 1 */
+    ge-0/0/1 {
+        unit 0 {
+            family inet {
+                address 192.168.10.1/24;
+            }
+        }
+    }
+
+    /* VMnet8 Segment */
+    ge-0/0/2 {
+        unit 0 {
+            family inet {
+                address 10.56.16.1/22;
+            }
+        }
+    }
+}
+
+security {
+
+    policies {
+        from-zone trust to-zone trust {
+            policy default-permit {
+                match {
+                    source-address any;
+                    destination-address any;
+                    application any;
+                }
+                then {
+                    permit;
+                }
+            }
+        }
+    }
+
+    zones {
+
+        security-zone trust {
+
+            interfaces {
+
+                ge-0/0/1.0 {
+                    host-inbound-traffic {
+                        system-services {
+                            ping;
+                            ssh;
+                        }
+                    }
+                }
+
+                ge-0/0/2.0 {
+                    host-inbound-traffic {
+                        system-services {
+                            ping;
+                            ssh;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
